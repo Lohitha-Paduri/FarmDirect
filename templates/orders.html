@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders | FarmDirect{% endblock %}
+
+{% block content %}
+<section class="dashboard orders-page">
+
+    <div class="dash-head">
+        <div>
+            <span class="eyebrow">ORDER HISTORY</span>
+            <h1>My Orders</h1>
+            <p class="orders-subtitle">
+                Track your purchases and share feedback after delivery.
+            </p>
+        </div>
+    </div>
+
+    {% if placed %}
+        <div class="alert success">
+            Order placed successfully! Farmers can now view it.
+        </div>
+    {% endif %}
+
+    {% if request.query_params.get('feedback') == 'success' %}
+        <div class="alert success">
+            Thank you! Your feedback has been submitted successfully.
+        </div>
+    {% endif %}
+
+    {% for o in orders %}
+    <section class="panel order-card">
+
+        <!-- Order heading -->
+        <div class="order-head">
+            <div>
+                <h2>Order #{{ o.id }}</h2>
+                <small>{{ o.created_at }}</small>
+            </div>
+            <span class="status">{{ o.status }}</span>
+        </div>
+
+        <!-- Delivery address -->
+        <div class="payment-info">
+            <span>Delivery address</span>
+            <strong>{{ o.delivery_address }}</strong>
+        </div>
+
+        <!-- Products -->
+        <div class="order-items">
+            {% for i in o["items"] %}
+            <div class="order-item">
+                <span>
+                    {{ i.product_name }} · {{ i.quantity }} {{ i.unit }}
+                </span>
+                <span>
+                    ₹{{ "%.2f"|format(i.price * i.quantity) }}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Payment -->
+        <div class="payment-info">
+            <span>Payment method</span>
+            <strong>{{ o.payment_method or "Cash on Delivery" }}</strong>
+        </div>
+
+        <!-- Total -->
+        <div class="cart-total">
+            <span>Order total</span>
+            <strong>₹{{ "%.2f"|format(o.total) }}</strong>
+        </div>
+
+        <!-- FEEDBACK SECTION -->
+        {% if o.status|lower == 'delivered' %}
+
+            {% if o.feedback %}
+
+                <!-- Already submitted -->
+                <div class="feedback-submitted">
+                    <div class="feedback-submitted-icon">✓</div>
+
+                    <div class="feedback-submitted-content">
+                        <h3>Feedback submitted</h3>
+                        <p>Thank you for supporting local farmers!</p>
+
+                        <div class="feedback-rating-display">
+                            {% for star in range(1, 6) %}
+                                {% if star <= o.feedback.rating %}
+                                    <span class="star-filled">★</span>
+                                {% else %}
+                                    <span class="star-empty">★</span>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+
+                        {% if o.feedback.comment %}
+                            <p class="feedback-comment">
+                                "{{ o.feedback.comment }}"
+                            </p>
+                        {% endif %}
+
+                        <small class="feedback-date">
+                            Submitted on {{ o.feedback.created_at }}
+                        </small>
+                    </div>
+                </div>
+
+            {% else %}
+
+                <!-- Feedback form only for delivered orders -->
+                <div class="feedback-section">
+
+                    <div class="feedback-heading">
+                        <div class="feedback-icon">⭐</div>
+                        <div>
+                            <h3>Rate your purchase</h3>
+                            <p>Your feedback helps farmers improve.</p>
+                        </div>
+                    </div>
+
+                    <form action="/feedback/{{ o.id }}" method="POST">
+
+                        <label for="rating-{{ o.id }}">
+                            Your rating
+                        </label>
+
+                        <select
+                            id="rating-{{ o.id }}"
+                            name="rating"
+                            required
+                        >
+                            <option value="">Select your rating</option>
+                            <option value="5">★★★★★ - Excellent</option>
+                            <option value="4">★★★★☆ - Very good</option>
+                            <option value="3">★★★☆☆ - Good</option>
+                            <option value="2">★★☆☆☆ - Fair</option>
+                            <option value="1">★☆☆☆☆ - Poor</option>
+                        </select>
+
+                        <label for="comment-{{ o.id }}">
+                            Comment (optional)
+                        </label>
+
+                        <textarea
+                            id="comment-{{ o.id }}"
+                            name="comment"
+                            placeholder="Tell us about the product quality, freshness and your experience..."
+                            rows="4"
+                            maxlength="1000"
+                        ></textarea>
+
+                        <button type="submit" class="feedback-submit-btn">
+                            Submit feedback
+                        </button>
+
+                    </form>
+                </div>
+
+            {% endif %}
+
+        {% else %}
+
+            <!-- Order not delivered -->
+            <div class="feedback-locked">
+                <span class="feedback-locked-icon">🔒</span>
+                <div>
+                    <strong>Feedback available after delivery</strong>
+                    <p>
+                        Once your order is delivered, you can rate the products
+                        and share your experience.
+                    </p>
+                </div>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    {% else %}
+
+    <div class="empty">
+        <h3>No orders yet</h3>
+        <p>You haven't placed any orders yet.</p>
+        <a href="/consumer" class="btn btn-primary">
+            Shop fresh produce
+        </a>
+    </div>
+
+    {% endfor %}
+
+</section>
+{% endblock %}

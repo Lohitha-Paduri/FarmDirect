@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Login · FarmDirect{% endblock %}
+
+{% block content %}
+
+<section class="auth-wrap">
+
+    <div class="auth-side">
+        <span>🌱 FARMDIRECT</span>
+
+        <h2>Closer to the farm.<br>Better for everyone.</h2>
+
+        <p>Fresh produce. Fair prices. Stronger local communities.</p>
+    </div>
+
+    <div class="auth-card">
+
+        <span class="eyebrow">WELCOME BACK</span>
+
+        <h1>Login to FarmDirect</h1>
+
+        <p>Access your marketplace account</p>
+
+        {% if error %}
+            <div class="alert">{{ error }}</div>
+        {% endif %}
+
+        {% if registered %}
+            <div class="alert success">
+                Account created! Sign in to continue.
+            </div>
+        {% endif %}
+
+        <form method="post" action="/login">
+
+            <label>Email address</label>
+            <input name="email"
+                   type="email"
+                   placeholder="you@example.com"
+                   required>
+
+            <label>Password</label>
+            <input name="password"
+                   type="password"
+                   placeholder="Your password"
+                   required>
+
+            <button class="btn btn-primary full">
+                Sign in →
+            </button>
+
+            <div class="forgot-password-row">
+                <a href="/forgot-password">Forgot Password?</a>
+            </div>
+
+        </form>
+
+        <p class="auth-foot">
+            New here? <a href="/register">Create an account</a>
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

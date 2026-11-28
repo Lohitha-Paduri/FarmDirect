@@ -1,0 +1,232 @@
+
+{% extends "base.html" %}
+{% block title %}Farmer Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard">
+
+    <!-- Dashboard Header -->
+    <div class="dash-head">
+        <div>
+            <span class="eyebrow">FARMER WORKSPACE</span>
+            <h1>My farm dashboard</h1>
+            <p>Manage your harvest listings and incoming orders.</p>
+        </div>
+        <span class="role-chip">🌾 Farmer</span>
+    </div>
+
+    <!-- Statistics -->
+    <div class="stats">
+        <div class="stat">
+            <small>Listed products</small>
+            <strong>{{ products|length }}</strong>
+        </div>
+        <div class="stat">
+            <small>Orders received</small>
+            <strong>{{ orders|length }}</strong>
+        </div>
+        <div class="stat">
+            <small>Farm location</small>
+            <strong class="stat-text">{{ user.location or 'Add in profile' }}</strong>
+        </div>
+    </div>
+
+    <!-- Add Product and My Listings -->
+    <div class="dash-columns">
+
+        <!-- Add Product Form -->
+        <section class="panel">
+            <div class="panel-title">
+                <h2>List a harvest</h2>
+                <span>New product</span>
+            </div>
+
+            <form class="stack-form" method="post" action="/farmer/products">
+
+                <label>Product name</label>
+                <input name="name" placeholder="e.g. Organic tomatoes" required>
+
+                <label>Category</label>
+                <select name="category">
+                    <option>Vegetables</option>
+                    <option>Fruits</option>
+                    <option>Grains</option>
+                    <option>Dairy</option>
+                    <option>Other</option>
+                </select>
+
+                <div class="two-fields">
+                    <div>
+                        <label>Price (₹)</label>
+                        <input name="price" type="number" min="0" step="0.01" placeholder="Price" required>
+                    </div>
+                    <div>
+                        <label>Quantity available</label>
+                        <input name="quantity" type="number" min="0" step="0.1" placeholder="Quantity" required>
+                    </div>
+                </div>
+
+                <label>Unit</label>
+                <select name="unit">
+                    <option>kg</option>
+                    <option>piece</option>
+                    <option>litre</option>
+                    <option>bag</option>
+                </select>
+
+                <label>Harvest date</label>
+                <input name="harvest_date" type="date">
+
+                <label>Image URL (optional)</label>
+                <input name="image_url" type="url" placeholder="https://...">
+
+                <label>Description</label>
+                <textarea name="description" rows="3" placeholder="Tell buyers about your produce"></textarea>
+
+                <button class="btn btn-primary full" type="submit">+ Add product</button>
+            </form>
+        </section>
+
+        <!-- My Product Listings -->
+        <section class="panel">
+            <div class="panel-title">
+                <h2>My listings</h2>
+                <span>{{ products|length }} products</span>
+            </div>
+
+            {% for p in products %}
+            <div class="listing-row">
+
+                <div class="listing-thumb">
+                    {% if p.image_url %}
+                        <img src="{{ p.image_url }}" alt="{{ p.name }}">
+                    {% else %}
+                        🌿
+                    {% endif %}
+                </div>
+
+                <div class="listing-info">
+                    <b>{{ p.name }}</b>
+                    <small>{{ p.quantity }} {{ p.unit }} available</small>
+                    <strong>₹{{ "%.2f"|format(p.price) }} / {{ p.unit }}</strong>
+                </div>
+
+                <form method="post" action="/farmer/products/{{ p.id }}/delete">
+                    <button class="icon-button" type="submit" title="Remove listing">×</button>
+                </form>
+
+            </div>
+            {% else %}
+            <div class="empty">You haven't listed any products yet.</div>
+            {% endfor %}
+        </section>
+
+    </div>
+
+    <!-- Incoming Orders -->
+    <section class="panel orders-panel">
+        <div class="panel-title">
+            <h2>Incoming orders</h2>
+            <span>Manage customer orders</span>
+        </div>
+
+        {% for o in orders %}
+        <div class="order-row">
+
+            <div>
+                <b>Order #{{ o.id }} · {{ o.consumer_name }}</b>
+                <small>{{ o.created_at }} · {{ o.delivery_address }}</small>
+                <small>Total ₹{{ "%.2f"|format(o.total) }}</small>
+                <small>Payment: {{ o.payment_method or "Cash on Delivery" }}</small>
+            </div>
+
+            <span class="status">{{ o.status }}</span>
+
+            <form method="post" action="/farmer/orders/{{ o.id }}/status">
+                <select name="status">
+                    <option>Accepted</option>
+                    <option>Packed</option>
+                    <option>Out for delivery</option>
+                    <option>Delivered</option>
+                    <option>Cancelled</option>
+                </select>
+                <button class="btn btn-outline btn-sm" type="submit">Update</button>
+            </form>
+
+        </div>
+        {% else %}
+        <div class="empty">No orders received yet.</div>
+        {% endfor %}
+    </section>
+
+</section>
+<!-- FARMER CUSTOMER FEEDBACK -->
+<section class="dashboard-section feedback-dashboard">
+
+    <div class="section-heading">
+        <span class="eyebrow">CUSTOMER EXPERIENCE</span>
+        <h2>Customer feedback</h2>
+        <p>See what consumers say about the products they received.</p>
+    </div>
+
+    {% if feedbacks %}
+        <div class="feedback-grid">
+
+            {% for f in feedbacks %}
+            <div class="panel feedback-card">
+
+                <div class="feedback-card-top">
+                    <div class="feedback-customer">
+                        <div class="customer-avatar">
+                            {{ f.consumer_name[0]|upper }}
+                        </div>
+
+                        <div>
+                            <h3>{{ f.consumer_name }}</h3>
+                            <small>Order #{{ f.order_id }}</small>
+                        </div>
+                    </div>
+
+                    <span class="feedback-date">
+                        {{ f.created_at }}
+                    </span>
+                </div>
+
+                <div class="feedback-stars">
+                    {% for star in range(1,6) %}
+                        {% if star <= f.rating %}
+                            <span class="star-filled">★</span>
+                        {% else %}
+                            <span class="star-empty">☆</span>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <div class="feedback-product">
+                    <span class="eyebrow">PRODUCT</span>
+                    <strong>{{ f.product_name }}</strong>
+                </div>
+
+                <div class="feedback-comment">
+                    {% if f.comment %}
+                        "{{ f.comment }}"
+                    {% else %}
+                        <span>No written comment provided.</span>
+                    {% endif %}
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+        <div class="panel feedback-empty">
+            <div class="feedback-empty-icon">💬</div>
+            <h3>No reviews yet</h3>
+            <p>Customer reviews will appear here once consumers submit feedback for delivered orders.</p>
+        </div>
+    {% endif %}
+
+</section>
+{% endblock %}

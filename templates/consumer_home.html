@@ -1,0 +1,184 @@
+
+{% extends "base.html" %}
+{% block title %}Consumer Home | FarmDirect{% endblock %}
+
+{% block content %}
+
+<section class="consumer-home">
+
+    <!-- Welcome Banner -->
+    <section class="consumer-hero">
+        <div class="consumer-hero-content">
+            <span class="eyebrow">FRESH FROM LOCAL FARMS</span>
+            <h1>Good food starts<br>with good farmers. 🌿</h1>
+            <p>
+                Discover fresh fruits, vegetables and farm products directly
+                from local farmers. Healthy food, fair prices, and a better
+                way to shop.
+            </p>
+
+            <div class="hero-buttons">
+                <a href="/consumer" class="btn btn-primary">Explore products →</a>
+                <a href="/consumer/orders" class="btn btn-outline">My orders</a>
+            </div>
+        </div>
+
+        <div class="consumer-hero-image">
+            <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=900&q=85"
+                 alt="Fresh farm produce">
+        </div>
+    </section>
+
+    <!-- Benefits -->
+    <section class="consumer-benefits">
+        <div class="benefit-card">
+            <span class="benefit-icon">🌱</span>
+            <div>
+                <h3>Fresh & Natural</h3>
+                <p>Fresh produce from farms</p>
+            </div>
+        </div>
+
+        <div class="benefit-card">
+            <span class="benefit-icon">🤝</span>
+            <div>
+                <h3>Direct from Farmers</h3>
+                <p>Support local farming families</p>
+            </div>
+        </div>
+
+        <div class="benefit-card">
+            <span class="benefit-icon">💰</span>
+            <div>
+                <h3>Fair Prices</h3>
+                <p>Better value for everyone</p>
+            </div>
+        </div>
+
+        <div class="benefit-card">
+            <span class="benefit-icon">🚚</span>
+            <div>
+                <h3>Easy Ordering</h3>
+                <p>Shop fresh from your home</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="consumer-categories">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">EXPLORE OUR MARKET</span>
+                <h2>Shop by category</h2>
+                <p>Find the fresh essentials you need.</p>
+            </div>
+            <a href="/consumer" class="text-link">View all products →</a>
+        </div>
+
+        <div class="category-grid">
+
+            <a href="/consumer?category=Vegetables" class="category-card">
+                <div class="category-image">
+                    <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=600&q=80"
+                         alt="Vegetables">
+                </div>
+                <h3>🥬 Vegetables</h3>
+                <p>Freshly picked greens</p>
+            </a>
+
+            <a href="/consumer?category=Fruits" class="category-card">
+                <div class="category-image">
+                    <img src="https://images.unsplash.com/photo-1619566636858-adf3ef46400b?auto=format&fit=crop&w=600&q=80"
+                         alt="Fresh fruits">
+                </div>
+                <h3>🍎 Fruits</h3>
+                <p>Sweet seasonal fruits</p>
+            </a>
+
+            <a href="/consumer?category=Grains" class="category-card">
+                <div class="category-image">
+                    <img src="https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=600&q=80"
+                         alt="Grains">
+                </div>
+                <h3>🌾 Grains</h3>
+                <p>Everyday farm essentials</p>
+            </a>
+
+            <a href="/consumer?category=Dairy" class="category-card">
+                <div class="category-image">
+                    <img src="https://images.unsplash.com/photo-1550583724-b2692b85b150?auto=format&fit=crop&w=600&q=80"
+                         alt="Dairy">
+                </div>
+                <h3>🥛 Dairy</h3>
+                <p>Farm dairy products</p>
+            </a>
+
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section class="consumer-featured">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">FRESHLY LISTED</span>
+                <h2>Fresh picks for you</h2>
+                <p>Take a look at what's available from our farmers.</p>
+            </div>
+            <a href="/consumer" class="text-link">Shop now →</a>
+        </div>
+
+        <div class="featured-grid">
+
+            {% for p in products %}
+            <article class="featured-product-card">
+
+                <div class="featured-product-image">
+                    {% if p.image_url %}
+                    <img src="{{ p.image_url }}" alt="{{ p.name }}">
+                    {% else %}
+                    <div class="product-placeholder">🌿</div>
+                    {% endif %}
+                    <span class="fresh-label">Fresh</span>
+                </div>
+
+                <div class="featured-product-info">
+                    <small>{{ p.category }}</small>
+                    <h3>{{ p.name }}</h3>
+                    <p class="farmer-name">👨‍🌾 {{ p.farmer_name }}</p>
+                    <p class="farmer-location">📍 {{ p.farmer_location or "Local farm" }}</p>
+
+                    <div class="featured-product-bottom">
+                        <div class="product-price">
+                            <strong>₹{{ "%.2f"|format(p.price) }}</strong>
+                            <span>/ {{ p.unit }}</span>
+                        </div>
+                        <a href="/consumer" class="btn btn-primary btn-sm">Shop</a>
+                    </div>
+                </div>
+
+            </article>
+            {% else %}
+            <div class="empty">
+                Fresh products will be available here soon!
+            </div>
+            {% endfor %}
+
+        </div>
+    </section>
+
+    <!-- Farmer Support Banner -->
+    <section class="farmer-support-banner">
+        <div>
+            <span class="eyebrow">GROWING TOGETHER</span>
+            <h2>Every purchase supports a farmer. 🌾</h2>
+            <p>
+                Shop directly from farmers, support local communities,
+                and bring fresh farm products to your family.
+            </p>
+        </div>
+        <a href="/consumer" class="btn btn-primary">Start shopping →</a>
+    </section>
+
+</section>
+
+{% endblock %}

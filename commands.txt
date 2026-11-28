@@ -1,0 +1,6 @@
+python view_users.py - to view users in app
+uvicorn main:app --reload - to run main.py
+
+admin credentials
+admin@farmdirect.local
+Admin123!

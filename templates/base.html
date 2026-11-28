@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}FarmDirect{% endblock %}</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+    <script defer src="/static/app.js"></script>
+</head>
+
+<body>
+
+<header class="nav">
+    <a class="brand" href="/">
+        🌱 FarmDirect
+    </a>
+
+    <nav>
+        {% if user %}
+
+            {% if user.role == 'consumer' %}
+                <a href="/consumer-home">Home</a>
+                <a href="/consumer">Shop</a>
+                <a href="/cart" class="cart-link">
+                    Cart
+                    {% if cart_count > 0 %}
+                        <span class="cart-badge">{{ cart_count }}</span>
+                    {% endif %}
+                </a>
+                <a href="/consumer/orders">Orders</a>
+
+            {% elif user.role == 'farmer' %}
+                <a href="/farmer">Farmer Dashboard</a>
+
+            {% elif user.role == 'admin' %}
+                <a href="/admin">Admin Dashboard</a>
+            {% endif %}
+
+            <span class="nav-user">Hi, {{ user.name }}</span>
+            <a class="btn btn-outline" href="/logout">Logout</a>
+
+        {% else %}
+            <a href="/">Home</a>
+            <a href="/login">Login</a>
+            <a class="btn btn-primary" href="/register">Join</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+<footer>
+    <b>FarmDirect 🌿</b>
+    <span>Fresh from local farms. Fair for farmers.</span>
+</footer>
+
+</body>
+</html>

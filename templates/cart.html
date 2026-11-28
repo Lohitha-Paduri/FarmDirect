@@ -1,0 +1,144 @@
+
+{% extends "base.html" %}
+
+{% block title %}Your Cart{% endblock %}
+
+{% block content %}
+<section class="dashboard narrow">
+
+    <span class="eyebrow">YOUR BASKET</span>
+    <h1>Shopping cart</h1>
+
+    {% if request.query_params.get('error') == 'stock' %}
+        <div class="alert">
+            Sorry, you have reached the available stock limit.
+        </div>
+    {% endif %}
+
+    {% if error %}
+        <div class="alert">{{ error }}</div>
+    {% endif %}
+
+    {% if items %}
+
+        <div class="panel cart-items-panel">
+
+            {% for i in items %}
+
+                <div class="cart-row">
+
+                    <div class="listing-thumb">
+                        {% if i.image_url %}
+                            <img src="{{ i.image_url }}" alt="{{ i.name }}">
+                        {% else %}
+                            🥦
+                        {% endif %}
+                    </div>
+
+                    <div class="listing-info">
+
+                        <b>{{ i.name }}</b>
+                        <small>Sold by {{ i.farmer_name }}</small>
+
+                        <strong>
+                            ₹{{ "%.2f"|format(i.price) }} / {{ i.unit }}
+                        </strong>
+
+                        <!-- Quantity controls -->
+                        <div class="cart-quantity-control">
+
+                            <!-- Decrease quantity -->
+                            <form method="post" action="/cart/decrease/{{ i.id }}">
+                                <button type="submit" class="quantity-btn minus-btn">−</button>
+                            </form>
+
+                            <span class="cart-quantity">
+                                {{ i.cart_qty|int if i.cart_qty == i.cart_qty|int else i.cart_qty }}
+                            </span>
+
+                            <!-- Increase quantity -->
+                            <form method="post" action="/cart/increase/{{ i.id }}">
+                                <button type="submit" class="quantity-btn plus-btn">+</button>
+                            </form>
+
+                        </div>
+
+                        <div class="cart-subtotal">
+                            Subtotal:
+                            <strong>₹{{ "%.2f"|format(i.subtotal) }}</strong>
+                        </div>
+
+                    </div>
+
+                    <!-- Remove product completely -->
+                    <form method="post" action="/cart/remove/{{ i.id }}">
+                        <button type="submit" class="icon-button remove-cart-btn" title="Remove product">
+                            ×
+                        </button>
+                    </form>
+
+                </div>
+
+            {% endfor %}
+
+            <div class="cart-total">
+                Order total
+                <strong>₹{{ "%.2f"|format(total) }}</strong>
+            </div>
+
+        </div>
+
+        <!-- Checkout -->
+        <section class="panel checkout-panel">
+
+            <h2>Delivery details</h2>
+
+            <form method="post" action="/checkout">
+
+                <label>Delivery address / pickup note</label>
+
+                <textarea
+                    name="address"
+                    rows="3"
+                    required
+                    placeholder="Full address or arrange farm pickup"
+                ></textarea>
+
+                <label>Payment method</label>
+
+                <select name="payment_method" required>
+                    <option value="Cash on Delivery">
+                        Cash on Delivery (COD)
+                    </option>
+                    <option value="UPI (manual payment)">
+                        UPI (manual payment)
+                    </option>
+                </select>
+
+                <p class="muted">
+                    UPI is a manual/demo option. No online payment is processed on this site yet.
+                </p>
+
+                <button class="btn btn-primary checkout-button" type="submit">
+                    Place order · ₹{{ "%.2f"|format(total) }}
+                </button>
+
+            </form>
+
+            <p class="muted">
+                Hackathon demo checkout — no real payment is collected.
+            </p>
+
+        </section>
+
+    {% else %}
+
+        <div class="empty">
+            Your cart is empty.
+            <a href="/consumer">Browse products</a>
+        </div>
+
+    {% endif %}
+
+</section>
+{% endblock %}

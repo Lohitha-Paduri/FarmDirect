@@ -1,0 +1,349 @@
+
+{% extends "base.html" %}
+
+{% block title %}FarmDirect | Fresh from the Farm{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO SECTION ================= -->
+<section class="hero">
+
+    <div class="hero-copy">
+        <span class="eyebrow">GROW LOCAL · BUY FRESH</span>
+
+        <h1>
+            Good food.<br>
+            <em>Fair prices.</em>
+        </h1>
+
+        <p>
+            Skip the middleman. Discover fresh harvests from local farmers,
+            enjoy fair prices, and bring quality farm-fresh food to your table.
+        </p>
+
+        <div class="hero-buttons">
+            <a href="#login-message" class="btn btn-primary">Shop now →</a>
+            <a href="#login-message" class="btn btn-outline">Get started</a>
+        </div>
+
+        <div class="hero-stats">
+            <div>
+                <strong>{{ counts.farmers }}</strong>
+                <span>Farmers</span>
+            </div>
+
+            <div>
+                <strong>{{ counts.products }}</strong>
+                <span>Products</span>
+            </div>
+
+            <div>
+                <strong>{{ counts.orders }}</strong>
+                <span>Orders</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-image">
+        <div class="hero-image-tag">
+            🌱 Fresh from the farm
+        </div>
+    </div>
+
+</section>
+
+
+<!-- ================= SHOP BY CATEGORY ================= -->
+<section class="section">
+
+    <div class="section-heading">
+        <span class="eyebrow">EXPLORE THE MARKET</span>
+        <h2>Shop by category</h2>
+        <p>Fresh essentials, sourced directly from local farmers.</p>
+    </div>
+
+    <div class="category-grid">
+
+        <!-- Vegetables -->
+        <a href="#login-message" class="category-card">
+            <img
+                src="https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=500&q=80"
+                alt="Fresh vegetables"
+                loading="lazy"
+            >
+            <h3>Vegetables</h3>
+            <span>Explore fresh produce →</span>
+        </a>
+
+        <!-- Fruits -->
+        <a href="#login-message" class="category-card">
+            <img
+                src="https://images.unsplash.com/photo-1619566636858-adf3ef46400b?auto=format&fit=crop&w=500&q=80"
+                alt="Fresh fruits"
+                loading="lazy"
+            >
+            <h3>Fruits</h3>
+            <span>Explore fresh fruits →</span>
+        </a>
+
+        <!-- Grains -->
+        <a href="#login-message" class="category-card">
+            <img
+                src="https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=500&q=80"
+                alt="Fresh grains"
+                loading="lazy"
+            >
+            <h3>Grains</h3>
+            <span>Explore grains →</span>
+        </a>
+
+        <!-- Dairy -->
+        <a href="#login-message" class="category-card">
+            <img
+                src="https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&w=500&q=80"
+                alt="Dairy products"
+                loading="lazy"
+            >
+            <h3>Dairy</h3>
+            <span>Explore dairy →</span>
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- ================= FEATURED PRODUCTS ================= -->
+<section class="section featured-section">
+
+    <div class="section-heading">
+        <span class="eyebrow">FRESH PICKS</span>
+        <h2>Featured products</h2>
+        <p>Discover what is fresh and available from our farmers.</p>
+    </div>
+
+    <div class="product-grid">
+
+        {% for p in products[:4] %}
+
+        <div class="product-card">
+
+            <!-- PRODUCT IMAGE -->
+            <div class="product-image">
+
+                {% if p.image_url %}
+
+                    <img
+                        src="{{ p.image_url }}"
+                        alt="{{ p.name }}"
+                        loading="lazy"
+                    >
+
+                {% else %}
+
+                    <div class="product-placeholder">
+
+                        {% if p.category|lower == 'vegetables' %}
+                            🥬
+                        {% elif p.category|lower == 'fruits' %}
+                            🍎
+                        {% elif p.category|lower == 'grains' %}
+                            🌾
+                        {% elif p.category|lower == 'dairy' %}
+                            🥛
+                        {% else %}
+                            🌱
+                        {% endif %}
+
+                    </div>
+
+                {% endif %}
+
+                <span class="fresh-badge">🌱 Fresh</span>
+
+            </div>
+
+
+            <!-- PRODUCT DETAILS -->
+            <div class="product-info">
+
+                <span class="product-category">
+                    {{ p.category }}
+                </span>
+
+                <h3 class="product-name" title="{{ p.name }}">
+                    {{ p.name }}
+                </h3>
+
+                <p class="farmer-name">
+                    👨‍🌾 {{ p.farmer_name or "Local Farmer" }}
+                </p>
+
+                <p class="farmer-location">
+                    📍 {{ p.farmer_location or "Hyderabad" }}
+                </p>
+
+
+                <!-- PRICE AND SHOP BUTTON -->
+                <div class="product-bottom">
+
+                    <div class="price-block">
+                        <strong class="product-price">
+                            ₹{{ "%.2f"|format(p.price) }}
+                        </strong>
+
+                        <span class="price-unit">
+                            /{{ p.unit }}
+                        </span>
+                    </div>
+
+                    <a href="#login-message" class="shop-product-btn">
+                        Shop →
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <!-- EMPTY PRODUCTS -->
+        <div class="no-products">
+            <span>🌱</span>
+            <h3>No products available right now</h3>
+            <p>Our farmers will be adding fresh products soon.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <!-- VIEW ALL PRODUCTS -->
+    <div class="section-footer">
+        <a href="#login-message" class="btn btn-outline">
+            View all products →
+        </a>
+    </div>
+
+</section>
+
+
+<!-- ================= BENEFITS ================= -->
+<section class="benefits">
+
+    <div class="benefits-intro">
+        <span class="eyebrow">WHY FARMDIRECT</span>
+
+        <h2>
+            Fresh food.<br>
+            Fairer connections.
+        </h2>
+
+        <p>
+            We bring farmers and consumers together for a better
+            and more transparent way to buy and sell fresh food.
+        </p>
+    </div>
+
+
+    <!-- Benefit 1 -->
+    <div class="benefit-card">
+        <div class="benefit-icon">🌱</div>
+
+        <h3>Fresh from the farm</h3>
+
+        <p>
+            Get fresh produce directly from farmers and enjoy
+            quality you can trust.
+        </p>
+    </div>
+
+
+    <!-- Benefit 2 -->
+    <div class="benefit-card">
+        <div class="benefit-icon">🤝</div>
+
+        <h3>Fair value</h3>
+
+        <p>
+            Help farmers earn fairly while enjoying great prices
+            on everyday fresh products.
+        </p>
+    </div>
+
+
+    <!-- Benefit 3 -->
+    <div class="benefit-card">
+        <div class="benefit-icon">🚜</div>
+
+        <h3>Support local</h3>
+
+        <p>
+            Every purchase supports local farming communities
+            and their livelihoods.
+        </p>
+    </div>
+
+</section>
+
+
+<!-- ================= FINAL CTA ================= -->
+<section class="cta">
+
+    <span class="eyebrow">
+        GROWING SOMETHING GOOD TOGETHER
+    </span>
+
+    <h2>
+        Fresh food starts<br>
+        with a better connection.
+    </h2>
+
+    <p>
+        Shop local, support farmers, and discover a fresher way
+        to bring food home.
+    </p>
+
+    <a href="#login-message" class="btn btn-primary">
+        Explore FarmDirect →
+    </a>
+
+</section>
+
+
+<!-- ================= LOGIN MESSAGE OVERLAY ================= -->
+<div id="login-message" class="login-notice">
+
+    <div class="login-notice-card">
+
+        <div class="notice-icon">
+            🔒
+        </div>
+
+        <h2>Login First</h2>
+
+        <p>
+            Please login first to shop fresh products,
+            explore categories, and connect with local farmers.
+        </p>
+
+        <div class="notice-actions">
+
+            <a href="/login" class="notice-login-btn">
+                Login Now →
+            </a>
+
+            <a href="#" class="notice-close-btn">
+                Continue Browsing
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
